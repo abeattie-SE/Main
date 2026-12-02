@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Platform Intro Guide — Interactive Walkthrough</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom styling for slide canvas aspect ratio and subtle transitions */
+    .slide-stage {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .slide-fade-enter {
+      animation: slideFadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.995);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Custom scrollbar for index list */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.65);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-500/30 selection:text-blue-200">
+  <!-- Top Application Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Deck Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-lime-400 via-emerald-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-950/50 shrink-0">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="deck-title-heading" class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+              Training Platform Intro Guide
+            </h1>
+            <span id="slide-counter-badge" class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/30">
+              Slide 1 of 9
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls: Reset Progress -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button
+          id="reset-progress-btn"
+          type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/80 hover:bg-rose-950/60 text-slate-300 hover:text-rose-200 border border-slate-700/80 hover:border-rose-700/60 transition"
+          title="Clear saved localStorage walkthrough progress"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Walkthrough Progress Bar -->
+    <div class="w-full h-1 bg-slate-800">
+      <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-lime-400 via-blue-500 to-indigo-400 transition-all duration-300" style="width: 11.11%;"></div>
+    </div>
+  </header>
+
+  <!-- Inline Status / Toast Banner (never uses alert()) -->
+  <div id="status-banner" class="hidden max-w-[1600px] w-full mx-auto px-3 sm:px-6 pt-3">
+    <div class="rounded-xl bg-blue-950/70 border border-blue-500/40 px-4 py-2.5 text-xs sm:text-sm text-blue-100 flex items-center justify-between gap-3">
+      <span id="status-banner-text">Walkthrough step triggered.</span>
+      <button id="dismiss-banner-btn" type="button" class="text-blue-300 hover:text-white font-semibold px-2 py-0.5 rounded-lg">
+        &times;
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Collaborative Workspace: Slide Stage + Slide Index Panel -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <!-- Left / Primary Column (8 of 12 cols on XL): Slide Canvas + Nav Controls -->
+    <section id="slide-workspace-main" class="xl:col-span-8 flex flex-col gap-4">
+      <!-- Slide Viewport Frame -->
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+        <div id="slide-canvas-wrapper" class="slide-stage slide-fade-enter">
+          <!-- Slide content dynamically rendered here -->
+        </div>
+      </div>
+
+      <!-- Primary Slide Navigation Bar -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 px-3 sm:px-5 py-3 flex items-center justify-between gap-3">
+        <button
+          id="prev-slide-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white border border-slate-700 transition flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          <span>Previous</span>
+        </button>
+
+        <div class="text-center">
+          <div id="current-slide-label" class="text-xs sm:text-sm font-semibold text-slate-200">
+            Slide 1 of 9
+          </div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">
+            Use &larr; / &rarr; or Spacebar to step through slides
+          </div>
+        </div>
+
+        <button
+          id="next-slide-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:pointer-events-none text-white shadow-sm transition flex items-center gap-2"
+        >
+          <span>Next</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column (4 of 12 cols on XL): Quick Slide Index List -->
+    <aside id="walkthrough-controller-panel" class="xl:col-span-4 flex flex-col gap-4">
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
+            Slide Sequence Index
+          </h3>
+        </div>
+        <div id="slide-index-list" class="max-h-[460px] overflow-y-auto pr-1 space-y-1.5">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * Interactive Presentation Walkthrough App for "Training Platform Intro Guide.pptx"
+     * Preserves each remaining slide's exact wording verbatim.
+     */
+
+    const STORAGE_KEY = 'training_platform_intro_walkthrough_v1';
+
+    // Replace with a base64 data URI or local image path if hosting alongside this HTML file
+    const CUSTOMER_JOURNEY_PREVIEW_SRC = '';
+
+    // Introduction and Platform Overview combined into Slide 1; slides 1, 3, 5, 7, 9, 10, 13, and 15 from the original deck remain removed.
+    const SLIDES_DATA = [
+      {
+        id: 'intro-overview',
+        type: 'intro-overview',
+        shortTitle: 'INTRODUCTION & PLATFORM OVERVIEW — Our Online Platform',
+        targetSelector: '[data-wt="overview-grid"]'
+      },
+      {
+        id: 4,
+        type: 'getting-started',
+        shortTitle: 'GETTING STARTED — When You Log In',
+        targetSelector: '[data-wt="start-quest-callout"]'
+      },
+      {
+        id: 6,
+        type: 'quest-navigation',
+        shortTitle: 'QUEST NAVIGATION — Accessing Content',
+        targetSelector: '[data-wt="quest-lock-banner"]'
+      },
+      {
+        id: 8,
+        type: 'session-recordings-video',
+        shortTitle: 'SESSION RECORDINGS — Video Player Focus',
+        targetSelector: '[data-wt="video-player-area"]'
+      },
+      {
+        id: 11,
+        type: 'downloadable-resources-docs',
+        shortTitle: 'DOWNLOADABLE RESOURCES — Docs & Templates',
+        targetSelector: '[data-wt="resources-docs-area"]'
+      },
+      {
+        id: 12,
+        type: 'downloadable-resources-next',
+        shortTitle: 'DOWNLOADABLE RESOURCES — Next Mission CTA',
+        targetSelector: '[data-wt="next-mission-cta"]'
+      },
+      {
+        id: 14,
+        type: 'milestones',
+        shortTitle: 'MILESTONES — Completing Levels',
+        targetSelector: '[data-wt="level-unlocked-bar"]'
+      },
+      {
+        id: 16,
+        type: 'coaching-notifications',
+        shortTitle: 'COACHING & NOTIFICATIONS — Feedback & Communities',
+        targetSelector: '[data-wt="communities-and-bell"]'
+      },
+      {
+        id: 17,
+        type: 'support-contact',
+        shortTitle: 'NEED HELP ACCESSING THE PLATFORM? — Austin',
+        targetSelector: '[data-wt="support-contact-card"]'
+      }
+    ];
+
+    // Application state persisted to localStorage
+    let appState = {
+      currentIndex: 0,
+      visitedIds: ['intro-overview']
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.currentIndex === 'number') {
+          appState.currentIndex = Math.max(0, parsed.currentIndex);
+        }
+        if (Array.isArray(parsed.visitedIds)) {
+          appState.visitedIds = parsed.visitedIds;
+        }
+      } catch (_) {
+        // Ignore storage read errors
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (_) {
+        // Ignore storage write errors
+      }
+    }
+
+    function getAllSlides() {
+      return SLIDES_DATA;
+    }
+
+    function showStatusBanner(message) {
+      const banner = document.getElementById('status-banner');
+      const textEl = document.getElementById('status-banner-text');
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCustomerJourneyPreview() {
+      if (CUSTOMER_JOURNEY_PREVIEW_SRC) {
+        return `
+          <img
+            src="${escapeHtml(CUSTOMER_JOURNEY_PREVIEW_SRC)}"
+            alt="Customer journey preview diagram"
+            class="w-full h-full object-cover"
+          />
+        `;
+      }
+
+      const stages = [
+        { step: '01', label: 'Discovery', detail: 'Initial outreach & awareness' },
+        { step: '02', label: 'Evaluation', detail: 'Needs fit & solution review' },
+        { step: '03', label: 'Onboarding', detail: 'Kickoff & setup alignment' },
+        { step: '04', label: 'Partnership', detail: 'Ongoing adoption & growth' }
+      ];
+
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-slate-100 via-sky-50 to-indigo-100 text-slate-900 px-3 py-2 flex flex-col justify-center">
+          <div class="grid grid-cols-4 gap-1.5 items-center">
+            ${stages.map((st, i) => `
+              <div class="relative rounded-lg bg-white/95 border border-sky-200/90 p-1.5 shadow-sm text-left">
+                <div class="flex items-center justify-between gap-1 mb-0.5">
+                  <span class="px-1 py-0.2 rounded bg-blue-600 text-white font-mono font-bold text-[7px]">${st.step}</span>
+                  ${i < stages.length - 1 ? '<span class="text-blue-500 font-bold text-[9px]">&rarr;</span>' : '<span class="text-emerald-600 font-bold text-[8px]">&#10003;</span>'}
+                </div>
+                <div class="text-[8px] sm:text-[9px] font-extrabold text-slate-900 truncate">${st.label}</div>
+                <div class="text-[7px] text-slate-600 leading-tight line-clamp-2">${st.detail}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Reusable myQuest Skills UI Mockup Builder for Slides 4, 6, 8, 11, 12, 14, 16
+     */
+    function renderMyQuestMockup(mode) {
+      const renderSidebar = (progressPct, missionsText, starsText, activeNav = 'Quest') => `
+        <aside class="w-[22%] min-w-[115px] bg-[#0b1322] border-r border-slate-800/90 flex flex-col justify-between p-2.5 sm:p-3.5 text-left shrink-0">
+          <div class="space-y-2.5">
+            <!-- Brand Logo -->
+            <div class="leading-none">
+              <div class="text-xs sm:text-sm font-extrabold tracking-tight text-white">
+                my<span class="text-sky-400">Quest</span>
+              </div>
+              <div class="text-[9px] sm:text-[10px] font-semibold text-slate-300 text-right pr-1">Skills</div>
+            </div>
+
+            <div class="text-[10px] sm:text-xs font-semibold text-slate-200 leading-tight">
+              Cayuga Displays | Online Training
+            </div>
+
+            <!-- Progress -->
+            <div>
+              <div class="flex justify-between text-[9px] sm:text-[10px] text-slate-400 mb-1">
+                <span>Progress</span>
+                <span class="text-slate-200 font-semibold">${progressPct}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full bg-sky-400 rounded-full" style="width: ${progressPct};"></div>
+              </div>
+              <div class="text-[9px] text-slate-400 mt-1">${missionsText}</div>
+            </div>
+
+            <!-- Notifications & Stars -->
+            <div class="flex items-center justify-between px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[10px] text-slate-200">
+              <span class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <span>Notifications</span>
+              </span>
+              <span class="px-1.5 py-0.5 rounded-full bg-sky-500 text-slate-950 font-bold text-[9px]">1</span>
+            </div>
+
+            <div class="rounded-lg bg-slate-900/90 border border-slate-800 py-1.5 px-2 flex items-center justify-center gap-1.5 text-xs font-bold text-amber-300">
+              <span>⭐</span>
+              <span>${starsText}</span>
+            </div>
+
+            <div class="w-full py-1 px-2 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-300 text-center font-medium">
+              Change Quest &gt;
+            </div>
+
+            <!-- Nav items -->
+            <div class="space-y-1 pt-1">
+              <div class="px-2 py-1 rounded-lg text-[10px] sm:text-xs font-medium flex items-center gap-1.5 ${activeNav === 'Quest' ? 'bg-sky-950/80 text-sky-300 border border-sky-700/50' : 'text-slate-400'}">
+                <span>🗺️</span><span>Quest</span>
+              </div>
+              <div class="px-2 py-1 rounded-lg text-[10px] sm:text-xs font-medium flex items-center gap-1.5 text-slate-400">
+                <span>🎯</span><span>Skills</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+            <div class="px-2 py-1 rounded-md bg-slate-900 border border-slate-800 text-[9px] sm:text-[10px] text-slate-300 truncate">
+              ▦ My Dashboard
+            </div>
+            <div class="flex items-center gap-1.5 px-1 text-[10px] text-slate-300">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-[9px]">J</span>
+              <span class="truncate">Jon Doe</span>
+            </div>
+            <div class="text-[8px] text-slate-500 leading-tight">
+              Powered by <span class="font-bold text-slate-300">myQuest</span><br/>Skills
+            </div>
+          </div>
+        </aside>
+      `;
+
+      const renderHomeDashboard = (highlightCommunitiesAndBell = false, highlightStartQuest = false) => `
+        <div class="w-full h-full bg-[#09111e] text-slate-100 flex flex-col justify-between p-3 sm:p-5 text-left overflow-hidden">
+          <!-- Top Navigation -->
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+            <div class="flex items-center gap-3 sm:gap-5">
+              <div class="leading-none">
+                <span class="text-xs sm:text-sm font-extrabold text-white">my<span class="text-sky-400">Quest</span></span>
+                <div class="text-[8px] sm:text-[9px] text-slate-300 text-right">Skills</div>
+              </div>
+              <div class="flex items-center gap-1.5 sm:gap-3 text-[10px] sm:text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-white font-semibold">🏠 Home</span>
+                <span class="px-2 py-1 text-slate-400 hidden sm:inline">🎯 My Skills</span>
+                <div
+                  data-wt="${highlightCommunitiesAndBell ? 'communities-and-bell' : 'communities-nav'}"
+                  class="relative px-2 py-1 rounded-lg text-slate-300 flex items-center gap-1 ${highlightCommunitiesAndBell ? 'ring-2 ring-dashed ring-rose-500 bg-rose-500/10' : ''}"
+                >
+                  <span>💬 Communities</span>
+                  <span class="px-1 py-0.2 rounded bg-amber-500 text-slate-950 font-extrabold text-[8px] uppercase">BETA</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 text-[10px] sm:text-xs">
+              <div
+                data-wt="${highlightCommunitiesAndBell ? 'communities-and-bell-bell' : 'notif-bell'}"
+                class="relative p-1 rounded-full ${highlightCommunitiesAndBell ? 'ring-2 ring-dashed ring-rose-500 bg-rose-500/10' : ''}"
+              >
+                <span>🔔</span>
+                <span class=" -top-1 -right-1 px-1 rounded-full bg-sky-500 text-slate-950 font-bold text-[8px]">1</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-slate-200">
+                <span class="w-5 h-5 rounded-full bg-sky-700 text-white flex items-center justify-center text-[9px] font-bold">J</span>
+                <span>Jon ▾</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Greeting & Search -->
+          <div class="my-1.5">
+            <div class="text-sm sm:text-lg font-bold text-white leading-tight">Welcome back, Jon</div>
+            <div class="text-[10px] sm:text-xs text-slate-400">Pick up where you left off.</div>
+            <div class="mt-2 max-w-xs px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-400">
+              🔍 Search quests and simulations...
+            </div>
+          </div>
+
+          <!-- KPI Row -->
+          <div class="grid grid-cols-4 gap-2 my-1">
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2">
+              <div class="text-[8px] sm:text-[9px] font-semibold text-slate-400 uppercase">TOTAL CONTENT</div>
+              <div class="text-xs sm:text-sm font-bold text-white mt-0.5">3</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2">
+              <div class="text-[8px] sm:text-[9px] font-semibold text-slate-400 uppercase">IN PROGRESS</div>
+              <div class="text-xs sm:text-sm font-bold text-white mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2">
+              <div class="text-[8px] sm:text-[9px] font-semibold text-slate-400 uppercase">COMPLETED</div>
+              <div class="text-xs sm:text-sm font-bold text-white mt-0.5">2</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2">
+              <div class="text-[8px] sm:text-[9px] font-semibold text-slate-400 uppercase">STARS EARNED</div>
+              <div class="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">1</div>
+            </div>
+          </div>
+
+          <!-- Quest Card -->
+          <div class="w-56 sm:w-64 rounded-xl bg-[#0e192d] border border-slate-700/80 overflow-hidden shadow-lg">
+            <div class="h-14 sm:h-16 bg-gradient-to-r from-amber-950/90 via-slate-900 to-amber-900/80 p-2 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between text-[8px]">
+                <span class="px-1.5 py-0.5 rounded bg-slate-950/80 text-emerald-300 font-semibold">• Assigned</span>
+                <span class="px-1.5 py-0.5 rounded bg-blue-600/90 text-white font-semibold">Quest</span>
+              </div>
+              <div class="text-center leading-tight">
+                <div class="text-[9px] font-bold text-amber-300 tracking-wide">Cayuga</div>
+                <div class="text-xs sm:text-sm font-extrabold text-white tracking-wider">TRAINING PLATFORM</div>
+                <div class="text-[7px] text-amber-200/80 tracking-widest">EQUIPPING YOU FOR SUCCESS</div>
+              </div>
+            </div>
+            <div class="p-2.5 space-y-1.5">
+              <div class="text-[11px] sm:text-xs font-bold text-sky-400 truncate">Cayuga Displays | Online Training</div>
+              <div class="flex items-center gap-3 text-[9px] sm:text-[10px] text-slate-300">
+                <span>📖 0 / 21 missions</span>
+                <span>⭐ 0 / 13</span>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[9px] sm:text-[10px] text-slate-400">✨ Ready to begin</span>
+                <span
+                  data-wt="${highlightStartQuest ? 'start-quest-callout' : 'start-quest-btn'}"
+                  class="px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-bold text-sky-400 ${highlightStartQuest ? 'border-2 border-dashed border-rose-500 bg-rose-500/15 text-sky-300' : ''}"
+                >
+                  Start Quest &gt;
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (mode === 'slide-4-left') {
+        return renderHomeDashboard(false, true);
+      }
+
+      if (mode === 'slide-16-left') {
+        return renderHomeDashboard(true, false);
+      }
+
+      if (mode === 'slide-6-left') {
+        return `
+          <div class="w-full h-full bg-[#09111e] text-slate-100 flex overflow-hidden text-left">
+            ${renderSidebar('19%', '0 / 3 missions', '0/0', 'Quest')}
+            <div class="flex-1 p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold border border-sky-400/30">Level 1</span>
+                    <span class="text-xs sm:text-base font-bold text-white">Welcome/Module 1</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-[10px] text-slate-300">
+                    &lt; Level 1 ▾ &gt;
+                  </span>
+                </div>
+
+                <!-- 3 Mission Cards -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div class="rounded-xl bg-slate-900/95 border border-slate-800 p-2.5 flex flex-col justify-between h-32 sm:h-40">
+                    <div>
+                      <div class="text-[9px] text-slate-400">Mission 1</div>
+                      <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Introduction</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 text-[9px] font-semibold">🏆 Quiz</span>
+                    </div>
+                    <div class="w-full py-1.5 rounded-lg bg-white text-slate-950 font-bold text-[10px] sm:text-xs text-center">
+                      Start &rarr;
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-900/80 border border-slate-800/80 p-2.5 flex flex-col justify-between h-32 sm:h-40">
+                    <div>
+                      <div class="text-[9px] text-slate-500">Mission 2</div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Assessment</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-amber-950/50 text-amber-400/80 text-[9px] font-semibold">🏆 Quiz</span>
+                    </div>
+                    <div class="w-full py-1.5 rounded-lg bg-slate-800/90 text-slate-400 font-semibold text-[10px] sm:text-xs text-center border-2 border-dashed border-rose-500">
+                      🔒 Locked
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-900/80 border border-slate-800/80 p-2.5 flex flex-col justify-between h-32 sm:h-40">
+                    <div>
+                      <div class="text-[9px] text-slate-500">Mission 3</div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-300 mt-0.5">Welcome!</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-300/80 text-[9px] font-semibold">📋 Activity</span>
+                    </div>
+                    <div class="w-full py-1.5 rounded-lg bg-slate-800/90 text-slate-400 font-semibold text-[10px] sm:text-xs text-center border-2 border-dashed border-rose-500">
+                      🔒 Locked
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Lock Banner with Red Arrow -->
+              <div class="relative mt-2">
+                <div class="flex justify-center -mb-1">
+                  <span class="text-rose-500 font-extrabold text-sm sm:text-base leading-none">↙</span>
+                </div>
+                <div
+                  data-wt="quest-lock-banner"
+                  class="rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 flex items-center justify-between gap-2"
+                >
+                  <div>
+                    <div class="text-[10px] sm:text-xs font-bold text-white">Complete all mandatory missions to unlock the next level</div>
+                    <div class="text-[9px] text-slate-400">Complete all mandatory missions to unlock the next level</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[9px] text-slate-400 hidden sm:inline">3 of 3 Locked</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-semibold border border-slate-700">
+                      🔒 Locked
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (mode === 'slide-14-left') {
+        return `
+          <div class="w-full h-full bg-[#09111e] text-slate-100 flex overflow-hidden text-left">
+            ${renderSidebar('100%', '3 / 3 missions', '0/0', 'Quest')}
+            <div class="flex-1 p-3 sm:p-4 flex flex-col justify-between overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-[10px] font-bold border border-sky-400/30">Level 1</span>
+                    <span class="text-xs sm:text-base font-bold text-white">Welcome/Module 1</span>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-[10px] text-slate-300">
+                    &lt; Level 1 ▾ &gt;
+                  </span>
+                </div>
+
+                <!-- 3 Completed Mission Cards -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div class="rounded-xl bg-slate-900/95 border border-amber-500/40 overflow-hidden flex flex-col justify-between h-32 sm:h-40">
+                    <div class="p-2.5">
+                      <div class="text-[9px] text-slate-400">Mission 1</div>
+                      <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Introduction</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 text-[9px] font-semibold">🏆 Quiz</span>
+                    </div>
+                    <div class="w-full py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-[10px] sm:text-xs text-center">
+                      🏆 Completed!
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-900/95 border border-amber-500/40 overflow-hidden flex flex-col justify-between h-32 sm:h-40">
+                    <div class="p-2.5">
+                      <div class="text-[9px] text-slate-400">Mission 2</div>
+                      <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Assessment</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 text-[9px] font-semibold">🏆 Quiz</span>
+                    </div>
+                    <div class="w-full py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-[10px] sm:text-xs text-center">
+                      🏆 Completed!
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl bg-slate-900/95 border border-amber-500/40 overflow-hidden flex flex-col justify-between h-32 sm:h-40">
+                    <div class="p-2.5">
+                      <div class="text-[9px] text-slate-400">Mission 3</div>
+                      <div class="text-xs sm:text-sm font-bold text-white mt-0.5">Welcome!</div>
+                      <span class="inline-block mt-2 px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 text-[9px] font-semibold">📋 Activity</span>
+                    </div>
+                    <div class="w-full py-1.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-extrabold text-[10px] sm:text-xs text-center">
+                      🏆 Completed!
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Level Unlocked Bar + Red Callouts -->
+              <div class="relative mt-2">
+                <div class="flex justify-end pr-6 -mb-1">
+                  <span class="text-rose-500 font-extrabold text-sm sm:text-base leading-none">↘</span>
+                </div>
+                <div
+                  data-wt="level-unlocked-bar"
+                  class="rounded-xl bg-slate-900 border border-slate-700/80 px-3 py-2 flex items-center justify-between gap-2"
+                >
+                  <div class="px-2 py-1 rounded-lg border-2 border-dashed border-rose-500 bg-rose-500/10">
+                    <div class="text-[10px] sm:text-xs font-extrabold text-sky-400">Level Unlocked!</div>
+                    <div class="text-[9px] text-slate-300">You did it! Continue to next level</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[9px] text-slate-400 hidden sm:inline">3 of 3 Completed</span>
+                    <span class="px-2.5 py-1.5 rounded-lg bg-white text-slate-950 text-[10px] sm:text-xs font-bold shadow">
+                      Next Level &rarr;
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Mission 4 Screen used on Slides 8, 11, 12
+      const focusVideo = mode === 'slide-8-left';
+      const focusDocs = mode === 'slide-11-left';
+      const focusNextOn12 = mode === 'slide-12-left';
+
+      return `
+        <div class="w-full h-full bg-[#09111e] text-slate-100 flex overflow-hidden text-left">
+          ${renderSidebar('19%', '4 / 21 missions', '0/13', 'Quest')}
+          <div class="flex-1 p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
+            <!-- Breadcrumb -->
+            <div class="text-[9px] sm:text-[10px] text-slate-400 flex items-center gap-1.5 mb-1">
+              <span>&larr; Back to Quest</span>
+              <span>/</span>
+              <span class="text-slate-200 font-semibold">Mission 4: Lesson 1 | What is Sales?</span>
+            </div>
+
+            <!-- Video Player Mockup -->
+            <div class="relative flex items-center gap-1.5">
+              ${focusVideo ? '<span class="text-rose-500 font-extrabold text-sm sm:text-lg shrink-0">&rarr;</span>' : ''}
+              <div
+                data-wt="${focusVideo ? 'video-player-area' : 'video-box'}"
+                class="flex-1 h-28 sm:h-36 rounded-xl bg-slate-200 text-slate-900 relative overflow-hidden flex flex-col justify-between border border-slate-700"
+              >
+                <div class="flex-1 w-full relative overflow-hidden">
+                  ${renderCustomerJourneyPreview()}
+                  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-900/75 text-white flex items-center justify-center shadow-lg">
+                      <span class="text-xs ml-0.5">&#9654;</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Captions & scrubber -->
+                <div class="space-y-1 p-1.5 bg-slate-950/85 text-white z-10">
+                  <div class="flex justify-center">
+                    <span class="text-[8px] sm:text-[9px] font-medium text-center leading-tight text-slate-100">
+                      or desires for a solution from you. So it is our job as salespeople
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between text-[8px] font-mono text-slate-300 px-0.5">
+                    <span>57:03 / 1:06:49</span>
+                    <span class="px-1.5 py-0.2 rounded bg-slate-800 text-white text-[7px]">More videos</span>
+                  </div>
+                  <div class="w-full h-1 bg-slate-700 rounded-full overflow-hidden">
+                    <div class="h-full bg-rose-600 w-[86%]"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- I DID IT button -->
+            <div class="flex justify-center my-1">
+              <span class="px-3 py-0.5 rounded bg-sky-500 text-white font-bold text-[9px] sm:text-[10px] shadow">
+                I DID IT
+              </span>
+            </div>
+
+            <!-- Tips for Success -->
+            <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-2 text-[9px] sm:text-[10px]">
+              <div class="font-bold text-amber-300 flex items-center gap-1">
+                <span>💡</span><span>Tips for Success</span>
+              </div>
+              <div class="mt-1 pl-2 border-l-2 border-amber-400 text-slate-300">
+                Below are the documents we created together in training.
+              </div>
+            </div>
+
+            <!-- Reference Files & Download All -->
+            <div
+              data-wt="${focusDocs ? 'resources-docs-area' : 'resources-box'}"
+              class="mt-1 rounded-xl p-1.5 ${focusDocs ? 'border-2 border-dashed border-rose-500 bg-rose-500/10' : ''}"
+            >
+              <div class="text-[9px] font-semibold text-slate-300 mb-1">Some files and docs to help you</div>
+              <div class="grid grid-cols-3 gap-1.5 text-[8px] sm:text-[9px]">
+                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-rose-300 font-semibold truncate">
+                  📄 Module 1 Summary
+                </div>
+                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 truncate">
+                  📄 Customer Touchpoi...
+                </div>
+                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300 font-semibold truncate">
+                  📘 Ideal Sales Profile
+                </div>
+              </div>
+              <div class="text-[8px] text-sky-400 underline mt-1">⬇ Download All</div>
+            </div>
+
+            <!-- Bottom Bar with Next Mission -> -->
+            <div class="flex items-center justify-between pt-1 border-t border-slate-800/80 text-[9px] sm:text-[10px]">
+              <span class="text-slate-400">Back to Quest</span>
+              <div class="flex items-center gap-1.5">
+                ${focusNextOn12 ? '<span class="text-rose-500 font-extrabold text-sm leading-none">↘</span>' : ''}
+                <span
+                  data-wt="${focusNextOn12 ? 'next-mission-cta' : 'next-mission-btn'}"
+                  class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold"
+                >
+                  Next Mission &rarr;
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTwoColumnSlide(leftHtml, categoryLabel, mainHeading, bullets) {
+      return `
+        <div class="w-full h-full bg-white text-slate-900 grid grid-cols-12 overflow-hidden">
+          <div class="col-span-7 h-full overflow-hidden">
+            ${leftHtml}
+          </div>
+          <div class="col-span-5 h-full bg-white px-4 sm:px-7 py-4 sm:py-7 flex flex-col justify-center text-left overflow-y-auto">
+            <div class="text-[9px] sm:text-xs font-extrabold tracking-widest text-blue-600 uppercase mb-1">
+              ${escapeHtml(categoryLabel)}
+            </div>
+            <h3 class="text-sm sm:text-xl font-extrabold text-slate-900 tracking-tight mb-3 sm:mb-5 leading-snug">
+              ${escapeHtml(mainHeading)}
+            </h3>
+            <ul class="space-y-2.5 sm:space-y-4">
+              ${bullets.map((b) => `
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                  <p class="text-[10px] sm:text-sm text-slate-700 leading-snug">
+                    <strong class="font-bold text-slate-900">${escapeHtml(b.bold)}</strong> ${escapeHtml(b.rest)}
+                  </p>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlideContent(slide) {
+      switch (slide.type) {
+        case 'intro-overview':
+          return `
+            <div class="w-full h-full bg-white text-slate-900 flex flex-col justify-between overflow-hidden text-left">
+              <!-- Combined Introduction Banner -->
+              <div data-wt="intro-card" class="bg-gradient-to-r from-slate-950 via-[#0b1930] to-blue-950 text-white px-5 sm:px-9 py-3.5 sm:py-5 border-b border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-mono font-semibold uppercase tracking-widest bg-sky-500/15 text-sky-300 border border-sky-400/30 mb-1">
+                      Introduction
+                    </div>
+                    <h2 class="text-base sm:text-2xl font-extrabold tracking-tight text-white">
+                      Training Platform Intro Guide
+                    </h2>
+                  </div>
+                </div>
+                <p class="text-[10px] sm:text-xs text-slate-300 mt-1 leading-snug">
+                  Welcome to the walkthrough for navigating quests, missions, resources, milestones, and support on the training platform.
+                </p>
+              </div>
+
+              <!-- Platform Overview Section -->
+              <div class="flex-1 px-5 sm:px-9 py-3 sm:py-5 flex flex-col justify-between">
+                <div>
+                  <div class="text-[9px] sm:text-xs font-extrabold tracking-widest text-blue-600 uppercase">
+                    PLATFORM OVERVIEW
+                  </div>
+                  <h3 class="text-sm sm:text-xl font-extrabold text-slate-900 mt-0.5">
+                    Our Online Platform
+                  </h3>
+                </div>
+
+                <div data-wt="overview-grid" class="grid grid-cols-2 gap-2.5 sm:gap-4 my-auto py-1">
+                  <div class="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-sky-100 text-blue-600 flex items-center justify-center shrink-0 text-base sm:text-xl">
+                      🎥
+                    </div>
+                    <div>
+                      <div class="text-xs sm:text-base font-bold text-slate-900">Training Content</div>
+                      <div class="text-[10px] sm:text-xs text-slate-600">Staging recorded training videos.</div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-sky-100 text-blue-600 flex items-center justify-center shrink-0 text-base sm:text-xl">
+                      📝
+                    </div>
+                    <div>
+                      <div class="text-xs sm:text-base font-bold text-slate-900">Assignments</div>
+                      <div class="text-[10px] sm:text-xs text-slate-600">Completing interactive mission tasks.</div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-sky-100 text-blue-600 flex items-center justify-center shrink-0 text-base sm:text-xl">
+                      📁
+                    </div>
+                    <div>
+                      <div class="text-xs sm:text-base font-bold text-slate-900">Resources</div>
+                      <div class="text-[10px] sm:text-xs text-slate-600">Accessing docs, templates, summaries.</div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 rounded-xl bg-slate-50/80 border border-slate-100">
+                    <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl bg-sky-100 text-blue-600 flex items-center justify-center shrink-0 text-base sm:text-xl">
+                      💬
+                    </div>
+                    <div>
+                      <div class="text-xs sm:text-base font-bold text-slate-900">Coaching</div>
+                      <div class="text-[10px] sm:text-xs text-slate-600">Direct feedback on submissions.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 'getting-started':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-4-left'),
+            'GETTING STARTED',
+            'When You Log In',
+            [
+              { bold: 'Home Dashboard:', rest: 'View total assigned training quests.' },
+              { bold: 'Progress Metrics:', rest: 'Track completed missions and stars.' },
+              { bold: 'Launch Training:', rest: 'Click Start Quest to begin.' }
+            ]
+          );
+
+        case 'quest-navigation':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-6-left'),
+            'QUEST NAVIGATION',
+            'Accessing Content',
+            [
+              { bold: 'Levels & Modules:', rest: 'Organized into structured learning levels.' },
+              { bold: 'Sequential Missions:', rest: 'Complete active cards to unlock next steps.' },
+              { bold: 'Sidebar Tracker:', rest: 'Monitor overall quest completion percentage.' }
+            ]
+          );
+
+        case 'session-recordings-video':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-8-left'),
+            'SESSION RECORDINGS',
+            'Recorded Video Content',
+            [
+              { bold: 'Session Player:', rest: 'Watch full recorded training videos anytime.' },
+              { bold: 'Mark Progress:', rest: 'Click I DID IT beneath the player.' },
+              { bold: 'Advance Forward:', rest: 'Click Next Mission → to continue.' }
+            ]
+          );
+
+        case 'downloadable-resources-docs':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-11-left'),
+            'DOWNLOADABLE RESOURCES',
+            'Docs, Templates & Summaries',
+            [
+              { bold: 'Tips for Success:', rest: 'Key notes highlighted beneath every video.' },
+              { bold: 'Reference Files:', rest: 'Download PDF summaries and Word templates.' },
+              { bold: 'One-Click Batch:', rest: 'Use Download All for full packets.' }
+            ]
+          );
+
+        case 'downloadable-resources-next':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-12-left'),
+            'DOWNLOADABLE RESOURCES',
+            'Docs, Templates & Summaries',
+            [
+              { bold: 'Tips for Success:', rest: 'Key notes highlighted beneath every video.' },
+              { bold: 'Reference Files:', rest: 'Download PDF summaries and Word templates.' },
+              { bold: 'One-Click Batch:', rest: 'Use Download All for full packets.' }
+            ]
+          );
+
+        case 'milestones':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-14-left'),
+            'MILESTONES',
+            'Completing Levels',
+            [
+              { bold: 'Quizzes & Activities:', rest: 'Complete every assessment inside a level.' },
+              { bold: 'Instant Recognition:', rest: 'Earn completion milestones at 100%.' },
+              { bold: 'Seamless Transition:', rest: 'Click Next Level → to proceed.' }
+            ]
+          );
+
+        case 'coaching-notifications':
+          return renderTwoColumnSlide(
+            renderMyQuestMockup('slide-16-left'),
+            'COACHING & NOTIFICATIONS',
+            'Feedback & Communities',
+            [
+              { bold: 'AI & Coach Review:', rest: 'Receive tailored feedback on assignments.' },
+              { bold: 'Approval Alerts:', rest: 'Click the bell icon for coach approvals.' },
+              { bold: 'Communities Tab:', rest: 'Collaborate and ask peer questions anytime.' }
+            ]
+          );
+
+        case 'support-contact':
+        default:
+          return `
+            <div class="w-full h-full bg-white text-slate-900 flex flex-col items-center justify-center px-6 text-center">
+              <div data-wt="support-contact-card" class="max-w-lg w-full p-5 sm:p-8 rounded-2xl space-y-3 sm:space-y-4">
+                <div class="flex items-center justify-center gap-6 sm:gap-10 mb-2">
+                  <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl sm:text-3xl shadow-sm border border-sky-100">
+                    ✉️
+                  </div>
+                  <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl sm:text-3xl shadow-sm border border-sky-100">
+                    📞
+                  </div>
+                </div>
+                <h2 class="text-base sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                  NEED HELP ACCESSING THE PLATFORM?
+                </h2>
+                <p class="text-xs sm:text-base font-medium text-slate-600">
+                  Austin is your first line of support.
+                </p>
+                <div class="space-y-1 pt-1">
+                  <div class="text-xs sm:text-base font-bold text-slate-900">
+                    abeattie@salesevolve.com
+                  </div>
+                  <div class="text-xs sm:text-base font-bold text-slate-900">
+                    519-804-9790
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+      }
+    }
+
+    function renderAll() {
+      const slides = getAllSlides();
+      if (appState.currentIndex >= slides.length) {
+        appState.currentIndex = Math.max(0, slides.length - 1);
+      }
+
+      const currentSlide = slides[appState.currentIndex];
+      if (!currentSlide) return;
+
+      if (!appState.visitedIds.includes(currentSlide.id)) {
+        appState.visitedIds.push(currentSlide.id);
+      }
+      saveState();
+
+      const counterBadge = document.getElementById('slide-counter-badge');
+      const currentSlideLabel = document.getElementById('current-slide-label');
+      const progressBar = document.getElementById('overall-progress-bar');
+
+      const positionNumber = appState.currentIndex + 1;
+      const totalCount = slides.length;
+
+      if (counterBadge) counterBadge.textContent = `Slide ${positionNumber} of ${totalCount}`;
+      if (currentSlideLabel) currentSlideLabel.textContent = `Slide ${positionNumber} of ${totalCount} — ${currentSlide.shortTitle}`;
+      if (progressBar) progressBar.style.width = `${((positionNumber / totalCount) * 100).toFixed(2)}%`;
+
+      const prevBtn = document.getElementById('prev-slide-btn');
+      const nextBtn = document.getElementById('next-slide-btn');
+      if (prevBtn) prevBtn.disabled = appState.currentIndex === 0;
+      if (nextBtn) nextBtn.disabled = appState.currentIndex >= totalCount - 1;
+
+      const canvasWrapper = document.getElementById('slide-canvas-wrapper');
+      if (canvasWrapper) {
+        canvasWrapper.classList.remove('slide-fade-enter');
+        canvasWrapper.innerHTML = renderSlideContent(currentSlide);
+        void canvasWrapper.offsetWidth;
+        canvasWrapper.classList.add('slide-fade-enter');
+      }
+
+      renderSlideIndexList(slides);
+    }
+
+    function renderSlideIndexList(slides) {
+      const listEl = document.getElementById('slide-index-list');
+      if (!listEl) return;
+
+      listEl.innerHTML = slides.map((s, idx) => {
+        const active = idx === appState.currentIndex;
+        return `
+          <button
+            type="button"
+            data-index-jump="${idx}"
+            class="w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition ${
+              active
+                ? 'bg-blue-600/20 text-blue-200 border border-blue-500/40 font-semibold'
+                : 'bg-slate-950/60 hover:bg-slate-800/70 text-slate-300 border border-transparent'
+            }"
+          >
+            <span class="truncate">
+              <span class="font-mono text-[11px] text-slate-400 mr-1.5">${String(idx + 1).padStart(2, '0')}.</span>
+              ${escapeHtml(s.shortTitle)}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-index-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          goToSlide(Number(btn.getAttribute('data-index-jump')));
+        });
+      });
+    }
+
+    function goToSlide(index) {
+      const slides = getAllSlides();
+      if (index < 0 || index >= slides.length) return;
+      appState.currentIndex = index;
+      renderAll();
+    }
+
+    function initEvents() {
+      document.getElementById('prev-slide-btn')?.addEventListener('click', () => {
+        goToSlide(appState.currentIndex - 1);
+      });
+
+      document.getElementById('next-slide-btn')?.addEventListener('click', () => {
+        goToSlide(appState.currentIndex + 1);
+      });
+
+      document.getElementById('reset-progress-btn')?.addEventListener('click', () => {
+        appState = {
+          currentIndex: 0,
+          visitedIds: [SLIDES_DATA[0].id]
+        };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        renderAll();
+        showStatusBanner('Walkthrough progress and localStorage state reset to Slide 1.');
+      });
+
+      document.getElementById('dismiss-banner-btn')?.addEventListener('click', () => {
+        document.getElementById('status-banner')?.classList.add('hidden');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          goToSlide(appState.currentIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          goToSlide(appState.currentIndex - 1);
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
